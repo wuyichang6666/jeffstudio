@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEFF STUDIO</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-docx-js/0.1.8/html-docx.min.js"></script>
+    <style>
+:root {
+    --punk-pink: #ff00ff;
+    --punk-cyan: #00ffff;
+    --punk-yellow: #ffff00;
+    --punk-orange: #ff6600;
+    --punk-purple: #9900ff;
+    --punk-red: #ff0066;
+    --punk-green: #00ff00;
+    --punk-blue: #0066ff;
+    --punk-magenta: #ff00cc;
+    --punk-lime: #ccff00;
+    --punk-dark: #0a0a0f;
+    --punk-dark2: #1a0a1f;
+    --punk-dark3: #1f0a2f;
+    --punk-border: #ff00ff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+    background: var(--punk-dark); 
+    color: var(--punk-pink); 
+    font-family: 'Impact', 'Arial Black', sans-serif; 
+    min-height: 100vh; 
+    overflow-x: hidden; 
+    position: relative;
+}
+body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: 
+        repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,0,255,0.02) 40px, rgba(255,0,255,0.02) 41px),
+        repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(0,255,255,0.02) 40px, rgba(0,255,255,0.02) 41px),
+        radial-gradient(ellipse at 20% 20%, rgba(255,0,255,0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(0,255,255,0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(255,255,0,0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+}
+#particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+.top-bar { 
+    position: fixed; 
+    top: 0; left: 0; width: 100%; height: 70px; 
+    background: linear-gradient(90deg, rgba(10,5,25,0.98) 0%, rgba(20,10,35,0.95) 33%, rgba(30,5,40,0.95) 66%, rgba(10,5,25,0.98) 100%); 
+    border-bottom: 3px solid var(--punk-yellow);
+    border-bottom-style: dashed;
+    display: flex; justify-content: space-between; align-items: center; padding: 0 30px; z-index: 1000; 
+    box-shadow: 0 0 30px rgba(255,255,0,0.2), 0 0 60px rgba(255,0,255,0.1), inset 0 0 20px rgba(0,255,255,0.05);
+}
+.logo { 
+    font-size: 30px; 
+    font-weight: bold; 
+    background: linear-gradient(90deg, var(--punk-pink) 0%, var(--punk-cyan) 20%, var(--punk-yellow) 40%, var(--punk-orange) 60%, var(--punk-green) 80%, var(--punk-purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 10px rgba(255,0,255,0.6)) drop-shadow(0 0 20px rgba(0,255,255,0.4)) drop-shadow(0 0 30px rgba(255,255,0,0.3));
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    clip-path: polygon(0 0, 100% 0, 100% 90%, 90% 100%, 0 100%);
+}
+.nav-menu { display: flex; gap: 20px; }
+.nav-item { 
+    color: var(--punk-cyan); 
+    text-decoration: none; 
+    font-size: 16px; 
+    padding: 12px 25px; 
+    border: 2px solid transparent; 
+    transition: all 0.3s ease; 
+    cursor: pointer; 
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+}
+.nav-item:hover { 
+    border-color: var(--punk-yellow); 
+    background: rgba(255,255,0,0.1); 
+    box-shadow: 0 0 20px rgba(255,255,0,0.4), inset 0 0 10px rgba(0,255,255,0.1);
+    transform: skewX(-5deg);
+    color: var(--punk-yellow);
+}
+.nav-item.active { 
+    border-color: var(--punk-magenta); 
+    background: rgba(255,0,204,0.2); 
+    box-shadow: 0 0 30px rgba(255,0,204,0.6), inset 0 0 15px rgba(0,255,255,0.2);
+    transform: skewX(-5deg);
+    color: var(--punk-magenta);
+}
+.status-bar { display: flex; align-items: center; gap: 15px; }
+.user-status { 
+    padding: 8px 20px; 
+    border: 2px solid var(--punk-green); 
+    background: rgba(0,255,0,0.1); 
+    border-radius: 0;
+    font-size: 14px; 
+    color: var(--punk-green);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.btn { 
+    padding: 10px 25px; 
+    border: 2px solid var(--punk-pink); 
+    background: rgba(255,0,255,0.1); 
+    color: var(--punk-pink); 
+    cursor: pointer; 
+    font-family: inherit; 
+    font-size: 14px; 
+    transition: all 0.3s ease; 
+    border-radius: 0;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.btn:hover { 
+    background: rgba(255,102,0,0.2); 
+    box-shadow: 0 0 20px rgba(255,102,0,0.5), inset 0 0 10px rgba(0,255,255,0.1);
+    transform: skewX(-5deg);
+    border-color: var(--punk-orange);
+    color: var(--punk-orange);
+}
+.btn-danger { 
+    border-color: var(--punk-red); 
+    color: var(--punk-red); 
+    background: rgba(255,0,102,0.1);
+}
+.btn-danger:hover { 
+    background: rgba(255,0,102,0.3); 
+    box-shadow: 0 0 20px rgba(255,0,102,0.6);
+}
+.container { margin-top: 90px; padding: 40px; min-height: calc(100vh - 90px); position: relative; z-index: 2; }
+.page { display: none; animation: fadeIn 0.5s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { 
+    from { opacity: 0; transform: translateY(20px) skewX(-5deg); } 
+    to { opacity: 1; transform: translateY(0) skewX(0); } 
+}
+.section-title { 
+    font-size: 36px; 
+    margin-bottom: 30px; 
+    color: var(--punk-pink); 
+    text-shadow: 0 0 20px var(--punk-pink), 0 0 40px var(--punk-cyan); 
+    border-bottom: 3px dashed var(--punk-pink); 
+    padding-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    clip-path: polygon(0 0, 100% 0, 100% 80%, 95% 100%, 0 100%);
+}
+.card { 
+    background: linear-gradient(135deg, rgba(10,5,20,0.95) 0%, rgba(30,10,40,0.9) 100%); 
+    border: 2px solid var(--punk-blue); 
+    border-radius: 0;
+    padding: 25px; 
+    margin-bottom: 25px; 
+    box-shadow: 0 0 20px rgba(0,102,255,0.2), inset 0 0 30px rgba(255,0,255,0.03);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.card-title { 
+    font-size: 24px; 
+    margin-bottom: 20px; 
+    color: var(--punk-lime); 
+    text-transform: uppercase;
+    letter-spacing: 3px;
+}
+.form-group { margin-bottom: 20px; }
+.form-group label { 
+    display: block; 
+    margin-bottom: 8px; 
+    color: var(--punk-pink); 
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+.form-group input, .form-group textarea, .form-group select { 
+    width: 100%; 
+    padding: 12px; 
+    background: linear-gradient(180deg, rgba(15,5,25,0.95) 0%, rgba(5,10,30,0.9) 100%); 
+    border: 2px solid var(--punk-blue); 
+    color: var(--punk-lime); 
+    border-radius: 0;
+    font-family: inherit; 
+    font-size: 14px; 
+    transition: all 0.3s ease;
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { 
+    border-color: var(--punk-green); 
+    box-shadow: 0 0 20px rgba(0,255,0,0.4), inset 0 0 10px rgba(255,0,255,0.1); 
+    outline: none; 
+}
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); justify-content: center; align-items: center; z-index: 2000; }
+.modal.active { display: flex; }
+.modal-content { 
+    background: linear-gradient(135deg, rgba(15,5,30,0.98) 0%, rgba(5,10,25,0.98) 100%); 
+    border: 3px solid var(--punk-yellow); 
+    border-radius: 0;
+    padding: 40px; 
+    width: 450px; 
+    max-width: 90%; 
+    box-shadow: 0 0 50px rgba(255,0,255,0.5), inset 0 0 30px rgba(0,255,255,0.1);
+    clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+}
+.modal-title { 
+    font-size: 28px; 
+    margin-bottom: 25px; 
+    color: var(--punk-pink); 
+    text-align: center; 
+    text-transform: uppercase;
+    letter-spacing: 4px;
+}
+.modal-close { 
+    position: absolute; 
+    top: 15px; 
+    right: 20px; 
+    color: var(--punk-red); 
+    font-size: 30px; 
+    cursor: pointer; 
+    transition: all 0.3s ease;
+}
+.modal-close:hover { transform: rotate(90deg); color: var(--punk-yellow); }
+.workspace-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+.project-card { 
+    background: linear-gradient(180deg, rgba(20,5,30,0.95) 0%, rgba(10,5,20,0.9) 100%); 
+    border: 2px solid var(--punk-lime); 
+    border-radius: 0;
+    padding: 25px; 
+    cursor: pointer; 
+    transition: all 0.3s ease;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.project-card:hover { 
+    border-color: var(--punk-magenta); 
+    box-shadow: 0 0 30px rgba(255,0,204,0.4), inset 0 0 20px rgba(0,255,255,0.1);
+    transform: skewX(-3deg) translateY(-5px);
+}
+.project-title { 
+    font-size: 20px; 
+    margin-bottom: 12px; 
+    color: var(--punk-green); 
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+.project-meta { 
+    font-size: 12px; 
+    color: var(--punk-cyan); 
+    margin-bottom: 12px; 
+    opacity: 0.7;
+}
+.project-actions { display: flex; gap: 10px; }
+.docs-editor { 
+    width: 100%; 
+    min-height: 400px; 
+    background: linear-gradient(180deg, rgba(10,5,20,0.95) 0%, rgba(5,10,25,0.9) 100%); 
+    border: 2px solid var(--punk-magenta); 
+    border-radius: 0;
+    padding: 25px; 
+    color: var(--punk-yellow); 
+    font-family: inherit; 
+    font-size: 16px; 
+    line-height: 1.8; 
+    overflow-y: auto;
+    transition: all 0.3s ease;
+}
+.docs-editor:focus { 
+    border-color: var(--punk-orange); 
+    box-shadow: 0 0 20px rgba(255,102,0,0.3), inset 0 0 10px rgba(0,255,255,0.1); 
+    outline: none; 
+}
+.docs-editor:empty:before { content: attr(placeholder); color: rgba(204,255,0,0.3); pointer-events: none; }
+.toolbar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.toolbar button { 
+    padding: 10px 15px; 
+    background: rgba(0,102,255,0.1); 
+    border: 2px solid var(--punk-blue); 
+    color: var(--punk-blue); 
+    cursor: pointer; 
+    font-family: inherit; 
+    font-size: 14px; 
+    border-radius: 0;
+    transition: all 0.3s ease;
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+.toolbar button:hover { 
+    background: rgba(0,255,0,0.2); 
+    box-shadow: 0 0 15px rgba(0,255,0,0.4);
+    transform: skewX(-5deg);
+    border-color: var(--punk-green);
+    color: var(--punk-green);
+}
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+.work-item { 
+    background: linear-gradient(45deg, rgba(15,5,25,0.95) 0%, rgba(5,10,30,0.9) 100%); 
+    border: 2px solid var(--punk-orange); 
+    border-radius: 0;
+    padding: 20px; 
+    text-align: center;
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    transition: all 0.3s ease;
+}
+.work-item:hover {
+    border-color: var(--punk-yellow);
+    box-shadow: 0 0 25px rgba(255,255,0,0.3);
+    transform: skewX(-3deg);
+}
+.work-item img { 
+    width: 100%; 
+    height: 220px; 
+    object-fit: cover; 
+    border-radius: 0; 
+    margin-bottom: 15px;
+    border: 2px solid var(--punk-cyan);
+}
+.work-item h3 { 
+    font-size: 18px; 
+    margin-bottom: 8px; 
+    color: var(--punk-magenta); 
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+.work-item p { 
+    font-size: 13px; 
+    color: var(--punk-lime); 
+    margin-bottom: 12px; 
+    opacity: 0.8;
+}
+.work-tags { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.work-tag { 
+    padding: 5px 12px; 
+    background: rgba(255,102,0,0.15); 
+    border: 1px solid var(--punk-orange); 
+    border-radius: 0;
+    font-size: 11px; 
+    color: var(--punk-orange);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.upload-area { 
+    border: 3px dashed var(--punk-magenta); 
+    border-radius: 0;
+    padding: 50px; 
+    text-align: center; 
+    cursor: pointer; 
+    transition: all 0.3s ease; 
+    margin-bottom: 25px;
+    clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+    background: rgba(255,0,204,0.05);
+}
+.upload-area:hover { 
+    border-color: var(--punk-green); 
+    background: rgba(0,255,0,0.1); 
+    box-shadow: 0 0 30px rgba(0,255,0,0.3);
+}
+.upload-area.dragover { 
+    border-color: var(--punk-lime); 
+    background: rgba(204,255,0,0.15); 
+    transform: skewX(-3deg);
+}
+.hidden { display: none !important; }
+.success-message { color: #00ff00; margin-top: 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; }
+.error-message { color: var(--punk-red); margin-top: 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; }
+.staff-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+.staff-item { 
+    background: rgba(10,5,20,0.9); 
+    border: 2px solid var(--punk-orange); 
+    border-radius: 0;
+    padding: 20px; 
+    text-align: center;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    transition: all 0.3s ease;
+}
+.staff-item:hover {
+    border-color: var(--punk-pink);
+    box-shadow: 0 0 20px rgba(255,0,255,0.3);
+    transform: skewX(-3deg);
+}
+.staff-name { 
+    font-size: 20px; 
+    color: var(--punk-yellow); 
+    margin-bottom: 8px; 
+    text-transform: uppercase;
+    letter-spacing: 3px;
+}
+.staff-role { font-size: 14px; color: var(--punk-cyan); opacity: 0.8; }
+.table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+.table th, .table td { border: 2px solid var(--punk-cyan); padding: 15px; text-align: left; }
+.table th { 
+    background: rgba(0,255,255,0.15); 
+    color: var(--punk-cyan); 
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+.table tr:hover { background: rgba(255,0,255,0.1); }
+.tab-switch { display: flex; gap: 15px; margin-bottom: 25px; }
+.tab-btn { 
+    padding: 12px 25px; 
+    background: rgba(0,102,255,0.1); 
+    border: 2px solid var(--punk-blue); 
+    color: var(--punk-blue); 
+    cursor: pointer; 
+    border-radius: 0;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.tab-btn.active { 
+    background: rgba(255,102,0,0.25); 
+    border-color: var(--punk-orange);
+    color: var(--punk-orange);
+    box-shadow: 0 0 20px rgba(255,102,0,0.4);
+    transform: skewX(-5deg);
+}
+.preview-container { max-width: 600px; margin-top: 20px; }
+.preview-container img { 
+    width: 100%; 
+    border-radius: 0; 
+    border: 3px solid var(--punk-green);
+    box-shadow: 0 0 20px rgba(0,255,0,0.4);
+}
+.permission-error { 
+    text-align: center; 
+    padding: 80px 20px; 
+    color: var(--punk-red); 
+    font-size: 32px;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    text-shadow: 0 0 20px rgba(255,0,102,0.5);
+}
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { 
+    background: linear-gradient(180deg, rgba(10,5,20,0.9) 0%, rgba(30,10,40,0.9) 50%, rgba(10,5,20,0.9) 100%); 
+}
+::-webkit-scrollbar-thumb { 
+    background: linear-gradient(180deg, var(--punk-pink) 0%, var(--punk-cyan) 33%, var(--punk-yellow) 66%, var(--punk-orange) 100%); 
+    border: 2px solid var(--punk-dark); 
+}
+::-webkit-scrollbar-thumb:hover { 
+    background: linear-gradient(180deg, var(--punk-magenta) 0%, var(--punk-green) 33%, var(--punk-lime) 66%, var(--punk-blue) 100%); 
+}
+    </style>
+</head>
+<body>
+    <canvas id="particles"></canvas>
+    <div class="top-bar">
+        <div class="logo">JEFF STUDIO</div>
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="showPage('home')">工作室简介</div>
+            <div class="nav-item" onclick="showPage('gallery')">作品展示</div>
+            <div class="nav-item hidden" id="upload-nav" onclick="showPage('upload')">作品上传</div>
+            <div class="nav-item" onclick="showPage('workspace')">工作区</div>
+            <div class="nav-item hidden" id="admin-nav" onclick="showPage('admin')">后台管理</div>
+        </div>
+        <div class="status-bar">
+            <div class="user-status" id="user-status">访客-未登录</div>
+            <button class="btn" id="login-btn" onclick="openModal('login-modal')">登录</button>
+            <button class="btn" id="register-btn" onclick="openModal('register-modal')">注册</button>
+            <button class="btn btn-danger hidden" id="logout-btn" onclick="logout()">退出</button>
+        </div>
+    </div>
+    <div class="container">
+        <div id="home" class="page active">
+            <h1 class="section-title">工作室简介</h1>
+            <div class="card">
+                <h2 class="card-title">关于我们</h2>
+                <p style="color: rgba(0, 255, 255, 0.8); line-height: 1.8; margin-bottom: 15px;">Jeff Studio工作室专注于原创漫画创作与商业漫画定制服务，致力于以视觉画面创作温暖有情感的故事。</p>
+            </div>
+            <div class="card">
+                <h2 class="card-title">业务范围</h2>
+                <ul style="color: rgba(0, 255, 255, 0.8); line-height: 1.8; padding-left: 20px;">
+                    <li>原创漫画创作</li><li>商业漫画定制</li><li>绘本设计</li><li>试卷内容策划</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h2 class="card-title">核心业务能力</h2>
+                <ul style="color: rgba(0, 255, 255, 0.8); line-height: 1.8; padding-left: 20px;">
+                    <li>条漫连载</li><li>短篇/长篇漫画</li><li>插画人设设定</li><li>角色原画设计</li><li>分镜脚本绘制</li><li>漫画全流程后期制作</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h2 class="card-title">品牌理念</h2>
+                <p style="color: rgba(0, 255, 255, 0.8); line-height: 1.8;">以视觉画面创作温暖有情感的故事，让每一个角色都有灵魂，让每一幅作品都能触动人心。</p>
+            </div>
+            <div class="card">
+                <h2 class="card-title">工作人员名单</h2>
+                <div class="staff-list">
+                    <div class="staff-item"><div class="staff-name">彭景丰</div><div class="staff-role">老板</div></div>
+                    <div class="staff-item"><div class="staff-name">刘文骞</div><div class="staff-role">正式员工</div></div>
+                    <div class="staff-item"><div class="staff-name">马诺楠</div><div class="staff-role">正式员工</div></div>
+                    <div class="staff-item"><div class="staff-name">吴一畅</div><div class="staff-role">正式员工</div></div>
+                    <div class="staff-item"><div class="staff-name">张奕晨</div><div class="staff-role">正式员工</div></div>
+                    <div class="staff-item"><div class="staff-name">丁栎霖</div><div class="staff-role">正式员工</div></div>
+                    <div class="staff-item"><div class="staff-name">陈文灏</div><div class="staff-role">正式员工</div></div>
+                    <div class="staff-item"><div class="staff-name">王优涵</div><div class="staff-role">正式员工</div></div>
+                </div>
+            </div>
+        </div>
+        <div id="gallery" class="page">
+            <h1 class="section-title">作品展示</h1>
+            <div class="tab-switch">
+                <button class="tab-btn active" onclick="switchGalleryTab('public')">公共作品</button>
+                <button class="tab-btn hidden" id="gallery-private-tab" onclick="switchGalleryTab('private')">私人作品</button>
+            </div>
+            <div id="public-gallery" class="gallery-grid"></div>
+            <div id="private-gallery" class="gallery-grid hidden"></div>
+        </div>
+        <div id="upload" class="page">
+            <h1 class="section-title">作品上传</h1>
+            <div id="upload-error" class="permission-error hidden">权限不足，请登录员工或老板账号</div>
+            <div id="upload-content" class="hidden">
+                <div class="upload-area" id="upload-area" onclick="document.getElementById('file-upload').click()">
+                    <p style="font-size: 18px; color: #00ffff;">点击或拖拽文件到此处上传</p>
+                    <p style="font-size: 12px; color: rgba(0, 255, 255, 0.6); margin-top: 10px;">支持图片文件、纯文字文稿</p>
+                </div>
+                <input type="file" id="file-upload" class="hidden" accept="image/*,.txt">
+                <div class="form-group"><label>作品标题</label><input type="text" id="work-title" placeholder="请输入作品标题"></div>
+                <div class="form-group"><label>分组</label><input type="text" id="work-group" placeholder="请输入分组名称"></div>
+                <div class="form-group"><label>作品类型</label><select id="work-type"><option value="image">图片</option><option value="text">文字</option></select></div>
+                <div class="form-group"><label>存储位置</label><select id="work-privacy"><option value="private">私人作品</option><option value="public-pending">申请存入公开库</option><option value="public" id="direct-public-option" class="hidden">直接发布至公共作品</option></select></div>
+                <div class="preview-container hidden" id="preview-container"><img id="preview-image" src="" alt="预览"></div>
+                <button class="btn" onclick="uploadWork()">上传作品</button>
+            </div>
+        </div>
+        <div id="workspace" class="page">
+            <h1 class="section-title">工作区</h1>
+            <div id="workspace-error" class="permission-error hidden">权限不足，请登录员工或老板账号</div>
+            <div id="workspace-content" class="hidden">
+                <button class="btn" style="margin-bottom: 20px;" onclick="createProject()">新建项目</button>
+                <div class="workspace-grid" id="project-list"></div>
+                <div id="project-editor" class="hidden">
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 class="card-title" id="editor-title">项目文档</h2>
+                            <button class="btn btn-danger" onclick="closeEditor()">关闭</button>
+                        </div>
+                        <div class="toolbar">
+                            <button onclick="formatText('bold')">B</button>
+                            <button onclick="formatText('italic')">I</button>
+                            <button onclick="formatText('underline')">U</button>
+                            <button onclick="insertImage()">插入图片</button>
+                            <button onclick="saveDocument()">保存文档</button>
+                            <button onclick="submitToGallery()">提交至作品集锦</button>
+                            <button onclick="document.getElementById('word-upload').click()">导入Word</button>
+                            <button onclick="exportWord()">导出Word</button>
+                        </div>
+                        <input type="file" id="word-upload" class="hidden" accept=".docx,.doc">
+                        <div class="docs-editor" id="docs-editor" contenteditable="true" placeholder="开始编辑文档..."></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="admin" class="page">
+            <h1 class="section-title">后台管理面板</h1>
+            <div class="tab-switch">
+                <button class="tab-btn active" onclick="switchAdminTab('pending')">待审核作品</button>
+                <button class="tab-btn" onclick="switchAdminTab('all-private')">全员私人作品</button>
+            </div>
+            <div id="pending-list"></div>
+            <div id="all-private-list" class="hidden"></div>
+        </div>
+    </div>
+    <div class="modal" id="login-modal">
+        <div class="modal-content" style="position: relative;">
+            <span class="modal-close" onclick="closeModal('login-modal')">&times;</span>
+            <h2 class="modal-title">登录</h2>
+            <div class="form-group"><label>用户名</label><input type="text" id="login-username" placeholder="请输入用户名"></div>
+            <div class="form-group"><label>密码</label><input type="password" id="login-password" placeholder="请输入密码"></div>
+            <div id="login-message"></div>
+            <button class="btn" style="width: 100%; margin-top: 10px;" onclick="login()">登录</button>
+        </div>
+    </div>
+    <div class="modal" id="register-modal">
+        <div class="modal-content" style="position: relative;">
+            <span class="modal-close" onclick="closeModal('register-modal')">&times;</span>
+            <h2 class="modal-title">注册</h2>
+            <div class="form-group"><label>用户名</label><input type="text" id="register-username" placeholder="请输入用户名"></div>
+            <div class="form-group"><label>密码</label><input type="password" id="register-password" placeholder="请输入密码"></div>
+            <div class="form-group"><label>确认密码</label><input type="password" id="register-confirm" placeholder="请再次输入密码"></div>
+            <div id="register-message"></div>
+            <button class="btn" style="width: 100%; margin-top: 10px;" onclick="register()">注册</button>
+        </div>
+    </div>
+    <div class="modal" id="project-modal">
+        <div class="modal-content" style="position: relative;">
+            <span class="modal-close" onclick="closeModal('project-modal')">&times;</span>
+            <h2 class="modal-title">新建项目</h2>
+            <div class="form-group"><label>项目名称</label><input type="text" id="project-name" placeholder="请输入项目名称"></div>
+            <div class="form-group"><label>项目描述</label><textarea id="project-desc" placeholder="请输入项目描述" rows="3"></textarea></div>
+            <button class="btn" style="width: 100%; margin-top: 10px;" onclick="confirmCreateProject()">创建</button>
+        </div>
+    </div>
+    <script>
+const API_BASE = '/api';
+let currentUser = null;
+let projects = [];
+let works = [];
+let currentProjectId = null;
+
+async function apiRequest(url, method = 'GET', data = null) {
+    const options = { method, headers: { 'Content-Type': 'application/json' } };
+    if (data) options.body = JSON.stringify(data);
+    const response = await fetch(`${API_BASE}${url}`, options);
+    return await response.json();
+}
+
+function init() {
+    checkLoginStatus();
+    initParticles();
+    renderHome();
+}
+
+function checkLoginStatus() {
+    const userData = localStorage.getItem('jeffstudio_current_user');
+    if (userData) {
+        try { currentUser = JSON.parse(userData); updateUserStatus(); } catch(e) { localStorage.removeItem('jeffstudio_current_user'); }
+    }
+}
+
+function updateUserStatus() {
+    const statusEl = document.getElementById('user-status');
+    const loginBtn = document.getElementById('login-btn');
+    const registerBtn = document.getElementById('register-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const adminNav = document.getElementById('admin-nav');
+    const uploadNav = document.getElementById('upload-nav');
+    const workspaceContent = document.getElementById('workspace-content');
+    const workspaceError = document.getElementById('workspace-error');
+    const uploadContent = document.getElementById('upload-content');
+    const uploadError = document.getElementById('upload-error');
+    const galleryPrivateTab = document.getElementById('gallery-private-tab');
+    const directPublicOption = document.getElementById('direct-public-option');
+    
+    if (currentUser) {
+        statusEl.textContent = `${currentUser.role}-${currentUser.username}`;
+        loginBtn.classList.add('hidden');
+        registerBtn.classList.add('hidden');
+        logoutBtn.classList.remove('hidden');
+        
+        if (currentUser.role === '老板') {
+            adminNav.classList.remove('hidden');
+            uploadNav.classList.remove('hidden');
+            uploadContent.classList.remove('hidden');
+            uploadError.classList.add('hidden');
+            workspaceContent.classList.remove('hidden');
+            workspaceError.classList.add('hidden');
+            galleryPrivateTab.classList.remove('hidden');
+            directPublicOption.classList.remove('hidden');
+        } else if (currentUser.role === '员工') {
+            adminNav.classList.add('hidden');
+            uploadNav.classList.remove('hidden');
+            uploadContent.classList.remove('hidden');
+            uploadError.classList.add('hidden');
+            workspaceContent.classList.remove('hidden');
+            workspaceError.classList.add('hidden');
+            galleryPrivateTab.classList.remove('hidden');
+            directPublicOption.classList.add('hidden');
+        } else {
+            adminNav.classList.add('hidden');
+            uploadNav.classList.add('hidden');
+            uploadContent.classList.add('hidden');
+            uploadError.classList.remove('hidden');
+            workspaceContent.classList.add('hidden');
+            workspaceError.classList.remove('hidden');
+            galleryPrivateTab.classList.add('hidden');
+            directPublicOption.classList.add('hidden');
+        }
+    } else {
+        statusEl.textContent = '访客-未登录';
+        loginBtn.classList.remove('hidden');
+        registerBtn.classList.remove('hidden');
+        logoutBtn.classList.add('hidden');
+        adminNav.classList.add('hidden');
+        uploadNav.classList.add('hidden');
+        uploadContent.classList.add('hidden');
+        uploadError.classList.remove('hidden');
+        workspaceContent.classList.add('hidden');
+        workspaceError.classList.remove('hidden');
+        galleryPrivateTab.classList.add('hidden');
+        directPublicOption.classList.add('hidden');
+    }
+}
+
+async function login() {
+    const username = document.getElementById('login-username').value;
+    const password = document.getElementById('login-password').value;
+    const messageEl = document.getElementById('login-message');
+    
+    if (!username || !password) { messageEl.innerHTML = '<div class="error-message">请输入用户名和密码</div>'; return; }
+    
+    const result = await apiRequest('/login', 'POST', { username, password });
+    
+    if (result.success) {
+        currentUser = result.user;
+        localStorage.setItem('jeffstudio_current_user', JSON.stringify(currentUser));
+        messageEl.innerHTML = '<div class="success-message">登录成功</div>';
+        updateUserStatus();
+        closeModal('login-modal');
+        refreshCurrentPage();
+    } else {
+        messageEl.innerHTML = '<div class="error-message">' + (result.message || '用户名或密码错误') + '</div>';
+    }
+}
+
+async function register() {
+    const username = document.getElementById('register-username').value;
+    const password = document.getElementById('register-password').value;
+    const confirm = document.getElementById('register-confirm').value;
+    const messageEl = document.getElementById('register-message');
+    
+    if (!username || !password) { messageEl.innerHTML = '<div class="error-message">请输入用户名和密码</div>'; return; }
+    if (password !== confirm) { messageEl.innerHTML = '<div class="error-message">两次输入的密码不一致</div>'; return; }
+    
+    const result = await apiRequest('/register', 'POST', { username, password, confirm });
+    
+    if (result.success) {
+        messageEl.innerHTML = '<div class="success-message">注册成功，请登录</div>';
+        setTimeout(() => { closeModal('register-modal'); openModal('login-modal'); }, 1000);
+    } else {
+        messageEl.innerHTML = '<div class="error-message">' + (result.message || '注册失败') + '</div>';
+    }
+}
+
+function logout() {
+    localStorage.removeItem('jeffstudio_current_user');
+    currentUser = null;
+    updateUserStatus();
+    showPage('home');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    const navItem = document.querySelector(`.nav-item[onclick="showPage('${pageId}')"]`);
+    if (navItem) navItem.classList.add('active');
+    
+    if (pageId === 'gallery') renderGallery('public');
+    else if (pageId === 'workspace') renderWorkspace();
+    else if (pageId === 'admin') renderAdmin('pending');
+}
+
+function refreshCurrentPage() {
+    const activePage = document.querySelector('.page.active');
+    if (activePage) showPage(activePage.id);
+}
+
+function renderHome() {}
+
+function switchGalleryTab(tab) {
+    const publicTab = document.querySelector('#gallery .tab-btn[onclick="switchGalleryTab(\'public\')"]');
+    const privateTab = document.querySelector('#gallery .tab-btn[onclick="switchGalleryTab(\'private\')"]');
+    const publicGallery = document.getElementById('public-gallery');
+    const privateGallery = document.getElementById('private-gallery');
+    
+    if (tab === 'public') {
+        if (publicTab) publicTab.classList.add('active');
+        if (privateTab) privateTab.classList.remove('active');
+        publicGallery.classList.remove('hidden');
+        privateGallery.classList.add('hidden');
+        renderGallery('public');
+    } else {
+        if (publicTab) publicTab.classList.remove('active');
+        if (privateTab) privateTab.classList.add('active');
+        publicGallery.classList.add('hidden');
+        privateGallery.classList.remove('hidden');
+        renderGallery('private');
+    }
+}
+
+async function renderGallery(type) {
+    const container = type === 'public' ? document.getElementById('public-gallery') : document.getElementById('private-gallery');
+    container.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载中...</p>';
+
+    try {
+        let queryParams = `?privacy=${type}`;
+        if (type === 'private' && currentUser && currentUser.role !== '老板') {
+            queryParams += `&author=${encodeURIComponent(currentUser.username)}`;
+        }
+
+        const result = await apiRequest(`/works${queryParams}`);
+        
+        if (!result.success) {
+            container.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载失败</p>';
+            return;
+        }
+
+        const filteredWorks = result.data || [];
+        
+        if (filteredWorks.length === 0) {
+            container.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">暂无作品</p>';
+            return;
+        }
+
+        container.innerHTML = '';
+        filteredWorks.forEach(work => {
+            const workItem = document.createElement('div');
+            workItem.className = 'work-item';
+            workItem.innerHTML = `
+                ${work.type === 'image' ? '<img src="' + work.content + '" alt="' + work.title + '">' : ''}
+                <h3>${work.title}</h3>
+                <p>作者: ${work.author}</p>
+                <div class="work-tags">
+                    <span class="work-tag">${work.group_name || '未分类'}</span>
+                    <span class="work-tag">${work.type === 'image' ? '图片' : '文字'}</span>
+                </div>
+                ${work.type === 'text' ? '<p style="text-align: left; max-height: 100px; overflow: hidden;">' + work.content.substring(0, 100) + '...</p>' : ''}
+            `;
+            container.appendChild(workItem);
+        });
+    } catch (error) {
+        container.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载失败</p>';
+    }
+}
+
+document.getElementById('file-upload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            if (file.type.startsWith('image/')) {
+                document.getElementById('preview-image').src = event.target.result;
+                document.getElementById('preview-container').classList.remove('hidden');
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+async function uploadWork() {
+    const title = document.getElementById('work-title').value;
+    const group = document.getElementById('work-group').value;
+    const type = document.getElementById('work-type').value;
+    const privacy = document.getElementById('work-privacy').value;
+    const fileInput = document.getElementById('file-upload');
+    
+    if (!title) { alert('请输入作品标题'); return; }
+    if (!fileInput.files[0]) { alert('请选择文件'); return; }
+
+    const file = fileInput.files[0];
+    const reader = new FileReader();
+    
+    reader.onload = async function(event) {
+        let finalPrivacy = privacy;
+        if (privacy === 'public' || (currentUser.role === '老板' && privacy === 'public-pending')) {
+            finalPrivacy = 'public';
+        }
+
+        const result = await apiRequest('/works', 'POST', {
+            title,
+            group_name: group || '未分类',
+            type,
+            content: event.target.result,
+            author: currentUser.username,
+            privacy: finalPrivacy
+        });
+
+        if (result.success) {
+            alert('上传成功');
+            document.getElementById('work-title').value = '';
+            document.getElementById('work-group').value = '';
+            document.getElementById('file-upload').value = '';
+            document.getElementById('preview-container').classList.add('hidden');
+            renderGallery(finalPrivacy);
+        } else {
+            alert('上传失败: ' + (result.message || '未知错误'));
+        }
+    };
+    
+    reader.readAsDataURL(file);
+}
+
+async function renderWorkspace() {
+    const projectList = document.getElementById('project-list');
+    projectList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载中...</p>';
+
+    try {
+        let queryParams = '';
+        if (currentUser) {
+            queryParams = `?author=${encodeURIComponent(currentUser.username)}`;
+        }
+
+        const result = await apiRequest(`/projects${queryParams}`);
+        
+        if (!result.success) {
+            projectList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载失败</p>';
+            return;
+        }
+
+        const userProjects = result.data || [];
+        
+        if (userProjects.length === 0) {
+            projectList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">暂无项目</p>';
+            return;
+        }
+
+        projectList.innerHTML = '';
+        userProjects.forEach(project => {
+            const projectCard = document.createElement('div');
+            projectCard.className = 'project-card';
+            projectCard.innerHTML = `
+                <div class="project-title">${project.name}</div>
+                <div class="project-meta">创建者: ${project.author} | ${project.createdAt}</div>
+                <p style="color: rgba(0, 255, 255, 0.8); margin-bottom: 10px;">${project.description}</p>
+                <div class="project-actions">
+                    <button class="btn" onclick="openProject(${project.id})">编辑文档</button>
+                    <button class="btn btn-danger" onclick="deleteProject(${project.id})">删除</button>
+                </div>
+            `;
+            projectList.appendChild(projectCard);
+        });
+    } catch (error) {
+        projectList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载失败</p>';
+    }
+}
+
+function createProject() { openModal('project-modal'); }
+
+async function confirmCreateProject() {
+    const name = document.getElementById('project-name').value;
+    const desc = document.getElementById('project-desc').value;
+    
+    if (!name) { alert('请输入项目名称'); return; }
+
+    const result = await apiRequest('/projects', 'POST', {
+        name,
+        description: desc,
+        author: currentUser.username
+    });
+
+    if (result.success) {
+        closeModal('project-modal');
+        renderWorkspace();
+        document.getElementById('project-name').value = '';
+        document.getElementById('project-desc').value = '';
+    } else {
+        alert('创建失败: ' + (result.message || '未知错误'));
+    }
+}
+
+async function openProject(projectId) {
+    try {
+        const result = await apiRequest(`/projects?author=${encodeURIComponent(currentUser.username)}`);
+        
+        if (result.success) {
+            projects = result.data || [];
+            const project = projects.find(p => p.id === projectId);
+            if (project) {
+                currentProjectId = projectId;
+                document.getElementById('editor-title').textContent = project.name;
+                document.getElementById('docs-editor').innerHTML = project.content || '';
+                document.getElementById('project-editor').classList.remove('hidden');
+                document.getElementById('project-list').classList.add('hidden');
+            }
+        }
+    } catch (error) {
+        alert('加载项目失败');
+    }
+}
+
+function closeEditor() {
+    document.getElementById('project-editor').classList.add('hidden');
+    document.getElementById('project-list').classList.remove('hidden');
+    currentProjectId = null;
+}
+
+function formatText(command) {
+    document.execCommand(command, false, null);
+    document.getElementById('docs-editor').focus();
+}
+
+function insertImage() {
+    const url = prompt('请输入图片URL:');
+    if (url) document.execCommand('insertImage', false, url);
+    document.getElementById('docs-editor').focus();
+}
+
+async function saveDocument() {
+    if (!currentProjectId) return;
+    const content = document.getElementById('docs-editor').innerHTML;
+    
+    const result = await apiRequest(`/projects/${currentProjectId}`, 'PUT', { content });
+    
+    if (result.success) {
+        alert('文档已保存');
+    } else {
+        alert('保存失败');
+    }
+}
+
+function exportWord() {
+    const content = document.getElementById('docs-editor').innerHTML;
+    if (!content.trim()) { alert('文档内容为空'); return; }
+    
+    const project = projects.find(p => p.id === currentProjectId);
+    const fileName = project ? project.name : '文档';
+    
+    const docxContent = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>${content}</body></html>`;
+    const converted = htmlDocx.asBlob(docxContent);
+    saveAs(converted, `${fileName}.docx`);
+}
+
+function saveAs(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+document.getElementById('word-upload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        mammoth.extractRawText({ arrayBuffer: event.target.result })
+            .then(function(result) {
+                document.getElementById('docs-editor').innerHTML = result.value.replace(/\n/g, '<br>');
+                alert('Word文档导入成功');
+            })
+            .catch(function(error) {
+                alert('导入失败，请确保是有效的Word文档');
+            });
+    };
+    reader.readAsArrayBuffer(file);
+});
+
+async function submitToGallery() {
+    if (!currentProjectId) return;
+    const project = projects.find(p => p.id === currentProjectId);
+    const editorContent = document.getElementById('docs-editor').innerHTML;
+    
+    if (project && editorContent.trim()) {
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = editorContent;
+        const textContent = tempDiv.textContent || tempDiv.innerText || '';
+        
+        const result = await apiRequest('/works', 'POST', {
+            title: project.name,
+            group_name: '文档投稿',
+            type: 'text',
+            content: textContent,
+            author: currentUser.username,
+            privacy: currentUser.role === '老板' ? 'public' : 'public-pending'
+        });
+        
+        if (result.success) {
+            alert('已提交至作品集锦');
+            closeEditor();
+        } else {
+            alert('提交失败');
+        }
+    } else {
+        alert('文档内容不能为空');
+    }
+}
+
+async function deleteProject(projectId) {
+    if (!confirm('确定要删除这个项目吗？')) return;
+    
+    const result = await apiRequest(`/projects/${projectId}`, 'DELETE');
+    
+    if (result.success) {
+        renderWorkspace();
+    } else {
+        alert('删除失败');
+    }
+}
+
+function switchAdminTab(tab) {
+    const pendingBtn = document.querySelector('.tab-btn[onclick="switchAdminTab(\'pending\')"]');
+    const allPrivateBtn = document.querySelector('.tab-btn[onclick="switchAdminTab(\'all-private\')"]');
+    const pendingList = document.getElementById('pending-list');
+    const allPrivateList = document.getElementById('all-private-list');
+    
+    if (tab === 'pending') {
+        pendingBtn.classList.add('active');
+        allPrivateBtn.classList.remove('active');
+        pendingList.classList.remove('hidden');
+        allPrivateList.classList.add('hidden');
+        renderAdmin('pending');
+    } else {
+        pendingBtn.classList.remove('active');
+        allPrivateBtn.classList.add('active');
+        pendingList.classList.add('hidden');
+        allPrivateList.classList.remove('hidden');
+        renderAdmin('all-private');
+    }
+}
+
+async function renderAdmin(type) {
+    const pendingList = document.getElementById('pending-list');
+    const allPrivateList = document.getElementById('all-private-list');
+
+    if (type === 'pending') {
+        pendingList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载中...</p>';
+        
+        try {
+            const result = await apiRequest('/works?privacy=public-pending');
+            
+            if (!result.success) {
+                pendingList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载失败</p>';
+                return;
+            }
+
+            const pendingWorks = result.data || [];
+            
+            if (pendingWorks.length === 0) {
+                pendingList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">暂无待审核作品</p>';
+                return;
+            }
+
+            let html = '<table class="table"><thead><tr><th>标题</th><th>作者</th><th>类型</th><th>分组</th><th>操作</th></tr></thead><tbody>';
+            pendingWorks.forEach(work => {
+                html += `<tr><td>${work.title}</td><td>${work.author}</td><td>${work.type === 'image' ? '图片' : '文字'}</td><td>${work.group_name}</td><td><button class="btn" onclick="approveWork(${work.id})">通过</button><button class="btn btn-danger" onclick="rejectWork(${work.id})">驳回</button></td></tr>`;
+            });
+            html += '</tbody></table>';
+            pendingList.innerHTML = html;
+        } catch (error) {
+            pendingList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载失败</p>';
+        }
+    } else {
+        allPrivateList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载中...</p>';
+        
+        try {
+            const result = await apiRequest('/works?privacy=private');
+            
+            if (!result.success) {
+                allPrivateList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载失败</p>';
+                return;
+            }
+
+            const privateWorks = result.data || [];
+            
+            if (privateWorks.length === 0) {
+                allPrivateList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">暂无私人作品</p>';
+                return;
+            }
+
+            allPrivateList.innerHTML = '<div class="gallery-grid">';
+            privateWorks.forEach(work => {
+                allPrivateList.innerHTML += `
+                    <div class="work-item">
+                        ${work.type === 'image' ? '<img src="' + work.content + '" alt="' + work.title + '">' : ''}
+                        <h3>${work.title}</h3>
+                        <p>作者: ${work.author}</p>
+                        <div class="work-tags">
+                            <span class="work-tag">${work.group_name}</span>
+                            <span class="work-tag">${work.type === 'image' ? '图片' : '文字'}</span>
+                        </div>
+                        ${work.type === 'text' ? '<p style="text-align: left; max-height: 100px; overflow: hidden;">' + work.content.substring(0, 100) + '...</p>' : ''}
+                    </div>
+                `;
+            });
+            allPrivateList.innerHTML += '</div>';
+        } catch (error) {
+            allPrivateList.innerHTML = '<p style="text-align: center; color: rgba(0, 255, 255, 0.6); padding: 40px;">加载失败</p>';
+        }
+    }
+}
+
+async function approveWork(workId) {
+    const result = await apiRequest(`/works/${workId}`, 'PUT', { privacy: 'public' });
+    
+    if (result.success) {
+        renderAdmin('pending');
+        renderGallery('public');
+        alert('审核通过');
+    } else {
+        alert('操作失败');
+    }
+}
+
+async function rejectWork(workId) {
+    const result = await apiRequest(`/works/${workId}`, 'PUT', { privacy: 'private' });
+    
+    if (result.success) {
+        renderAdmin('pending');
+        alert('已驳回，作品已转为私人作品');
+    } else {
+        alert('操作失败');
+    }
+}
+
+function initParticles() {
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+    
+    class Particle {
+        constructor(x, y) {
+            this.x = x; this.y = y;
+            this.size = Math.random() * 3 + 1;
+            this.speedX = (Math.random() - 0.5) * 4;
+            this.speedY = (Math.random() - 0.5) * 4;
+            const colors = ['rgba(255, 0, 255, 0.9)', 'rgba(0, 255, 255, 0.9)', 'rgba(255, 255, 0, 0.9)', 'rgba(255, 102, 0, 0.9)', 'rgba(153, 0, 255, 0.9)'];
+            this.color = colors[Math.floor(Math.random() * colors.length)];
+            this.life = 1;
+        }
+        update() { this.x += this.speedX; this.y += this.speedY; this.size *= 0.96; this.life -= 0.01; }
+        draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.fill(); }
+    }
+    
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles = particles.filter(p => p.life > 0);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animate);
+    }
+    animate();
+    
+    document.addEventListener('click', function(e) {
+        for (let i = 0; i < 15; i++) particles.push(new Particle(e.clientX, e.clientY));
+    });
+}
+
+window.onload = init;
+    </script>
+</body>
+</html>
